@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "orca-colab": {
+      "command": "node",
+      "args": ["C:/tools/orca-colab/mcp-server.mjs"]
+    }
+  }
+}

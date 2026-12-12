@@ -1,0 +1,28 @@
+[Unit]
+Description=Google Colab GPU Watcher Daemon (Multi-Round + ntfy)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/orca-colab
+# Set User=your-nonroot-user if running under a dedicated service account.
+Environment=NODE_OPTIONS=--dns-result-order=ipv4first
+Environment=COLAB_OPS_DATA_DIR=/opt/orca-colab/data
+Environment=COLAB_OPS_CONFIG=/opt/orca-colab/data/config.json
+Environment=COLAB_OPS_STATE=/opt/orca-colab/data/state.json
+# Optional: pass ntfy token via systemd EnvironmentFile instead of config.json
+# EnvironmentFile=-/opt/orca-colab/secrets.env
+ExecStart=/usr/bin/env node /opt/orca-colab/cli.mjs watch --config /opt/orca-colab/data/config.json
+Restart=on-failure
+RestartPreventExitStatus=2
+RestartSec=10
+MemoryMax=128M
+CPUQuota=20%
+StandardOutput=journal
+StandardError=journal
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,21 @@
+{
+  "name": "orca-colab",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "license": "MIT",
+  "description": "Standalone Google Colab multi-round GPU watcher, ntfy notifier, and official Colab CLI OpenSSH local port forwarder.",
+  "scripts": {
+    "login": "node cli.mjs login",
+    "watch": "node cli.mjs watch",
+    "test-ntfy": "node cli.mjs notify --test",
+    "forward": "node cli.mjs forward",
+    "status": "node cli.mjs status"
+  },
+  "dependencies": {
+    "ssh2": "^1.16.0"
+  }
+}

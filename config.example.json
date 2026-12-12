@@ -1,0 +1,37 @@
+{
+  "runtime_id": "orca-colab-ops",
+  "interval_sec": 30,
+  "round_pause_sec": 60,
+  "max_rounds": 0,
+  "max_duration_sec": 86400,
+  "allow_multiple_runtimes": false,
+  "targets": [
+    { "accelerator": "G4", "shape": "SHAPE_STANDARD", "attempts": 4 },
+    { "accelerator": "A100", "shape": "SHAPE_HIGHMEM", "attempts": 2 }
+  ],
+  "ntfy_server": "https://ntfy.sh",
+  "ntfy_topic": "",
+  "ntfy_token": "",
+  "ntfy_ipv4_only": false,
+  "ntfy_events": [
+    "gpu_acquired",
+    "round_failed",
+    "watcher_stopped_error",
+    "forward_event"
+  ],
+  "vps_host": "",
+  "vps_port": 22,
+  "vps_user": "root",
+  "vps_ssh_key": "",
+  "vps_state_path": "/opt/orca-colab-ops/state.json",
+  "status_poll_interval_sec": 5,
+  "colab_session": "",
+  "colab_public_api": true,
+  "ssh_identity": "",
+  "bind_host": "127.0.0.1",
+  "bind_port": 30000,
+  "remote_port": 30000,
+  "health_path": "",
+  "max_reconnects": 6,
+  "reconnect_delay_sec": 15
+}

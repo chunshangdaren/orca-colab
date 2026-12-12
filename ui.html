@@ -1,0 +1,968 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Orca Colab Console</title>
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#09090b;
+  --surface:#111114;
+  --surface-2:#18181b;
+  --surface-3:#202024;
+  --border:rgba(255,255,255,.08);
+  --border-hover:rgba(255,255,255,.16);
+  --text:#fafafa;
+  --muted:#a1a1aa;
+  --dim:#71717a;
+  --accent:#10b981;
+  --accent-bright:#34d399;
+  --accent-bg:rgba(16,185,129,.12);
+  --blue:#3b82f6;
+  --blue-bg:rgba(59,130,246,.12);
+  --amber:#f59e0b;
+  --amber-bg:rgba(245,158,11,.14);
+  --red:#ef4444;
+  --red-bg:rgba(239,68,68,.12);
+  --mono:ui-monospace,SFMono-Regular,'Cascadia Code','JetBrains Mono',Consolas,monospace;
+  --sans:'Segoe UI',system-ui,-apple-system,sans-serif;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{
+  margin:0;
+  background:radial-gradient(ellipse 80% 40% at 50% -10%,rgba(16,185,129,.08),transparent),var(--bg);
+  color:var(--text);
+  font:14px/1.5 var(--sans);
+  -webkit-font-smoothing:antialiased;
+}
+main{max-width:1200px;margin:0 auto;padding:24px 20px 48px}
+
+/* Header */
+header{
+  display:flex;align-items:center;justify-content:space-between;gap:16px;
+  padding-bottom:20px;margin-bottom:20px;border-bottom:1px solid var(--border);
+}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{
+  width:36px;height:36px;border-radius:10px;
+  background:linear-gradient(135deg,#10b981,#059669);
+  display:grid;place-items:center;color:#052e16;
+  box-shadow:0 0 20px rgba(16,185,129,.25);flex-shrink:0;
+}
+.logo svg{width:20px;height:20px}
+h1{font-size:18px;font-weight:650;letter-spacing:-.02em;margin:0;display:flex;align-items:center;gap:10px}
+.subtitle{font-size:12px;color:var(--muted);margin-top:2px}
+.header-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+
+/* Notice banner */
+#notice{
+  position:sticky;top:10px;z-index:20;backdrop-filter:blur(10px);
+  display:block;margin-bottom:16px;padding:10px 14px;border-radius:10px;
+  background:rgba(59,130,246,.18);border:1px solid rgba(59,130,246,.4);color:#bfdbfe;
+  font-size:13px;font-weight:500;box-shadow:0 8px 24px rgba(0,0,0,.35);
+}
+#notice.ok{background:rgba(16,185,129,.18);border-color:rgba(16,185,129,.45);color:#a7f3d0}
+#notice.warn{background:rgba(245,158,11,.18);border-color:rgba(245,158,11,.45);color:#fde68a}
+#notice.err{background:rgba(239,68,68,.2);border-color:rgba(239,68,68,.5);color:#fecaca}
+#notice.pulse{animation:flashIn .28s ease-out}
+#notice:empty{display:none}
+@keyframes flashIn{0%{transform:translateY(-3px);opacity:.65}100%{transform:translateY(0);opacity:1}}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* Pills & Badges */
+.pill{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:4px 10px;border-radius:999px;font-size:12px;font-weight:500;
+  background:var(--surface-2);border:1px solid var(--border);color:var(--muted);
+  text-decoration:none;transition:all .15s;
+}
+a.pill:hover{border-color:var(--border-hover);color:var(--text);background:var(--surface-3)}
+.pill.ok{background:var(--accent-bg);border-color:rgba(16,185,129,.3);color:var(--accent-bright)}
+.pill.warn{background:var(--amber-bg);border-color:rgba(245,158,11,.35);color:#fcd34d}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--dim);flex-shrink:0}
+.pill.ok .dot{background:var(--accent-bright);box-shadow:0 0 8px var(--accent)}
+.pill.warn .dot{background:var(--amber);box-shadow:0 0 8px var(--amber)}
+
+/* KPI Grid */
+.overview{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.stat{
+  background:var(--surface);border:1px solid var(--border);border-radius:12px;
+  padding:16px 18px;display:flex;flex-direction:column;gap:6px;
+  transition:border-color .15s;
+}
+.stat:hover{border-color:var(--border-hover)}
+.stat-label{font-size:12px;color:var(--muted);display:flex;align-items:center;justify-content:space-between}
+.stat strong{
+  font-family:var(--mono);font-size:26px;font-weight:650;letter-spacing:-.03em;
+  font-variant-numeric:tabular-nums;line-height:1.2;
+}
+.stat-accent strong{color:var(--accent-bright)}
+#warning{font-size:11px;color:#fcd34d;min-height:16px}
+.gpu-list{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.badge{
+  font-family:var(--mono);font-size:12px;font-weight:600;
+  padding:3px 8px;border-radius:6px;
+  background:var(--surface-2);border:1px solid var(--border);color:var(--dim);
+}
+.badge.on{
+  background:var(--accent-bg);border-color:rgba(16,185,129,.35);color:var(--accent-bright);
+}
+
+/* Main 2-Column Balanced Bento Layout */
+.board{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:stretch}
+.divider{height:1px;background:var(--border);margin:2px 0}
+.sub-label{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;color:var(--dim)}
+
+/* Cards */
+section{
+  background:var(--surface);border:1px solid var(--border);border-radius:14px;
+  padding:18px 20px;display:flex;flex-direction:column;gap:14px;min-width:0;
+}
+.card-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+h2{font-size:15px;font-weight:600;margin:0;display:flex;align-items:center;gap:8px;letter-spacing:-.01em}
+h2 svg{width:16px;height:16px;color:var(--muted)}
+.card-desc{font-size:12px;color:var(--muted);margin:-6px 0 0}
+
+/* Forms & Inputs */
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.form-grid-3{display:grid;grid-template-columns:1.6fr .7fr 1fr;gap:10px}
+.field{display:flex;flex-direction:column;gap:5px;min-width:0}
+.field-label{font-size:12px;color:var(--muted);display:flex;justify-content:space-between;gap:6px}
+.field-hint{font-size:11px;color:var(--dim)}
+input[type=text],input[type=number],input[type=password],input[type=url],select{
+  width:100%;height:36px;padding:0 11px;border-radius:8px;
+  background:var(--surface-2);border:1px solid var(--border);
+  color:var(--text);font:13px var(--sans);outline:none;transition:all .15s;
+}
+select{cursor:pointer}
+input[type=number],#topic,#runtime{font-family:var(--mono)}
+input:focus,select:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(59,130,246,.18)}
+input::placeholder{color:var(--dim)}
+.target-list{display:flex;flex-direction:column;gap:7px}
+.target-row{
+  display:grid;grid-template-columns:28px minmax(0,1fr) 64px auto auto;
+  align-items:center;gap:6px;
+}
+.target-rank{
+  font-family:var(--mono);font-size:11px;font-weight:600;color:var(--muted);
+  text-align:center;background:var(--surface-2);border:1px solid var(--border);
+  border-radius:6px;height:36px;display:grid;place-items:center;
+}
+.target-unit{font-size:12px;color:var(--muted);white-space:nowrap}
+.icon-btn{height:36px;width:30px;padding:0;font-size:13px}
+.target-ctrls{display:flex;gap:4px}
+.target-actions{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:2px}
+.event-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.check-chip{
+  display:flex;align-items:center;gap:7px;padding:7px 10px;border-radius:8px;
+  background:var(--surface-2);border:1px solid var(--border);font-size:12px;color:var(--text);
+  cursor:pointer;user-select:none;transition:border-color .15s;
+}
+.check-chip:hover{border-color:var(--border-hover)}
+.check-chip input{margin:0;accent-color:var(--accent);cursor:pointer}
+
+/* Custom Switch */
+.switch-row{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:8px 12px;border-radius:8px;background:var(--surface-2);border:1px solid var(--border);
+  cursor:pointer;font-size:13px;color:var(--text);user-select:none;
+}
+.switch-row input{
+  appearance:none;width:34px;height:20px;border-radius:999px;margin:0;
+  background:#27272a;border:1px solid var(--border-hover);position:relative;
+  cursor:pointer;transition:background .15s;flex-shrink:0;
+}
+.switch-row input::after{
+  content:'';position:absolute;top:2px;left:2px;width:14px;height:14px;
+  border-radius:50%;background:#e4e4e7;transition:transform .15s;
+}
+.switch-row input:checked{background:var(--accent);border-color:var(--accent)}
+.switch-row input:checked::after{transform:translateX(14px);background:#fff}
+
+/* Buttons */
+.btn-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+button{
+  height:34px;padding:0 13px;border-radius:8px;font:500 13px var(--sans);
+  background:var(--surface-2);border:1px solid var(--border);color:var(--text);
+  cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  transition:all .15s;white-space:nowrap;
+}
+button:hover:not(:disabled){background:var(--surface-3);border-color:var(--border-hover)}
+button:active:not(:disabled){transform:scale(.97)}
+button:disabled{opacity:.48;cursor:not-allowed}
+button.busy{cursor:wait;opacity:.78}
+button.busy::before{
+  content:'';width:12px;height:12px;border-radius:50%;flex-shrink:0;
+  border:2px solid currentColor;border-top-color:transparent;animation:spin .65s linear infinite;
+}
+button.done{box-shadow:0 0 0 2px rgba(16,185,129,.55);border-color:var(--accent-bright)}
+button.primary{
+  background:var(--text);color:#09090b;border-color:var(--text);font-weight:600;
+}
+button.primary:hover:not(:disabled){background:#e4e4e7;border-color:#e4e4e7}
+button.accent{
+  background:var(--accent);color:#052e16;border-color:var(--accent);font-weight:600;
+}
+button.accent:hover:not(:disabled){background:var(--accent-bright);border-color:var(--accent-bright)}
+button.danger{color:#fca5a5;border-color:rgba(239,68,68,.3);background:var(--red-bg)}
+button.danger:hover:not(:disabled){border-color:rgba(239,68,68,.55);background:rgba(239,68,68,.2)}
+button.warn-btn{color:#fcd34d;border-color:rgba(245,158,11,.4);background:var(--amber-bg)}
+button.warn-btn:hover:not(:disabled){background:rgba(245,158,11,.22)}
+.grow{flex:1}
+
+/* Status Readouts */
+.status-bar{
+  padding:10px 12px;border-radius:8px;background:var(--surface-2);
+  border:1px solid var(--border);font-family:var(--mono);font-size:12px;
+  color:#d4d4d8;display:flex;align-items:center;justify-content:space-between;gap:8px;
+  min-height:38px;
+}
+.status-bar output{margin:0;overflow-wrap:anywhere}
+
+/* Terminal / Code */
+.term-wrap{
+  border-radius:10px;border:1px solid var(--border);background:#070709;overflow:hidden;
+  display:flex;flex-direction:column;flex:1;
+}
+.term-head{
+  padding:7px 12px;background:var(--surface-2);border-bottom:1px solid var(--border);
+  font-family:var(--mono);font-size:11px;color:var(--muted);
+  display:flex;align-items:center;justify-content:space-between;
+}
+pre{
+  margin:0;padding:12px;font-family:var(--mono);font-size:12px;line-height:1.55;
+  color:#d4d4d8;white-space:pre-wrap;overflow-wrap:anywhere;
+  max-height:220px;min-height:120px;overflow:auto;
+}
+#mcpJson{min-height:96px;max-height:170px}
+
+/* Dropzone */
+.dropzone{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;
+  padding:16px 12px;border-radius:10px;border:1px dashed rgba(255,255,255,.18);
+  background:var(--surface-2);cursor:pointer;text-align:center;transition:all .15s;
+}
+.dropzone:hover,.dropzone.drag{border-color:var(--accent);background:var(--accent-bg)}
+.dropzone svg{width:20px;height:20px;color:var(--muted)}
+.dropzone span{font-size:12px;color:var(--muted)}
+.dropzone strong{font-size:13px;color:var(--text);font-weight:500}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+
+.inline-input{display:flex;gap:8px}
+.inline-input input{flex:1;min-width:0}
+
+@media(max-width:980px){
+  .overview{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .board{grid-template-columns:1fr}
+}
+@media(max-width:560px){
+  .form-grid,.form-grid-3{grid-template-columns:1fr}
+  header{flex-direction:column;align-items:flex-start}
+}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="brand">
+      <div class="logo" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+      </div>
+      <div>
+        <h1>
+          Orca Colab
+          <span id="authPill" class="pill"><span class="dot"></span><span id="auth">等待检查</span></span>
+        </h1>
+        <div class="subtitle">本地 GPU 守候 · VPS 一键部署 · SSH 端口转发</div>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button id="refreshBtn" type="button">刷新状态</button>
+      <a class="pill" href="https://colab.research.google.com/#active-sessions" target="_blank" rel="noopener">Colab 实例管理 ↗</a>
+    </div>
+  </header>
+
+  <output id="notice" aria-live="polite"></output>
+
+  <div class="overview">
+    <div class="stat stat-accent">
+      <div class="stat-label">剩余计算点数 (CU)</div>
+      <strong id="cu">—</strong>
+    </div>
+    <div class="stat">
+      <div class="stat-label">当前消耗速率 (CU/h)</div>
+      <strong id="rate">—</strong>
+    </div>
+    <div class="stat">
+      <div class="stat-label">活跃实例数</div>
+      <strong id="active">—</strong>
+      <small id="warning"></small>
+    </div>
+    <div class="stat">
+      <div class="stat-label">可用 GPU 资格</div>
+      <div class="gpu-list" id="eligible">
+        <span class="badge">G4</span><span class="badge">A100</span><span class="badge">L4</span><span class="badge">T4</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="board">
+    <section>
+      <div class="card-head">
+        <h2>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+          抢卡策略 &amp; 本机守候
+        </h2>
+        <span id="watchPill" class="pill"><span class="dot"></span>空闲</span>
+      </div>
+      <div class="field">
+        <div class="field-label"><span>目标优先顺序（本机与 VPS 共用）</span><span class="field-hint">仅列出账号有资格的 GPU</span></div>
+        <div id="targetList" class="target-list"></div>
+        <div class="target-actions">
+          <button id="addTarget" type="button">+ 添加兜底目标</button>
+          <button id="watchSave" type="button">保存策略</button>
+        </div>
+      </div>
+      <div class="form-grid">
+        <div class="field">
+          <div class="field-label"><span>最大轮次</span><span class="field-hint">0 = 按时限</span></div>
+          <input id="rounds" type="number" min="0" value="0">
+        </div>
+        <div class="field">
+          <div class="field-label"><span>请求间隔 (秒)</span><span class="field-hint">15 – 300</span></div>
+          <input id="interval" type="number" min="15" max="300" value="30">
+        </div>
+      </div>
+      <div class="divider"></div>
+      <div class="sub-label">本机运行控制（如用右侧 VPS 挂机则无需点这里）</div>
+      <div class="btn-row">
+        <button id="watchStart" class="accent" type="button">开始本机守候</button>
+        <button id="watchStop" class="danger" type="button">停止</button>
+        <button id="unlock" class="warn-btn" type="button" hidden>已核实，解锁重跑</button>
+      </div>
+      <div class="status-bar">
+        <output id="watch" aria-live="polite">空闲</output>
+      </div>
+    </section>
+
+    <section>
+      <div class="card-head">
+        <h2>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="7" rx="2"/><rect x="2" y="13" width="20" height="7" rx="2"/><circle cx="6" cy="7.5" r="1"/><circle cx="6" cy="16.5" r="1"/></svg>
+          VPS 一键部署与运维
+        </h2>
+        <span id="vpsPill" class="pill"><span class="dot"></span><output id="remoteState">未配置</output></span>
+      </div>
+      <form id="vps">
+        <div class="form-grid-3">
+          <div class="field">
+            <div class="field-label"><span>主机名或 IP</span></div>
+            <input id="host" type="text" required placeholder="1.2.3.4" aria-label="VPS 主机">
+          </div>
+          <div class="field">
+            <div class="field-label"><span>端口</span></div>
+            <input id="port" type="number" value="22" min="1" max="65535" aria-label="SSH 端口">
+          </div>
+          <div class="field">
+            <div class="field-label"><span>用户</span></div>
+            <input id="user" type="text" value="root" required aria-label="SSH 用户">
+          </div>
+        </div>
+        <div class="field">
+          <div class="field-label"><span>SSH 登录密码</span><span class="field-hint">填平时 VPS 密码，仅本次内存使用并自动切密钥</span></div>
+          <div class="inline-input">
+            <input id="password" type="password" autocomplete="off" placeholder="平时登录密码（已配好密钥可留空）" aria-label="VPS 密码">
+            <button id="vpsSubmit" class="primary" type="submit">确认指纹并部署</button>
+          </div>
+        </div>
+      </form>
+      <div class="btn-row">
+        <button id="remoteSync" class="accent" type="button" hidden>一键同步到 VPS</button>
+        <button id="remoteStart" type="button">启动服务</button>
+        <button id="remoteStop" class="danger" type="button">停止服务</button>
+        <button id="remoteUnlock" class="warn-btn" type="button" hidden>已核实，解锁 VPS</button>
+        <button id="remoteLogs" type="button">拉取远端日志</button>
+      </div>
+      <div class="term-wrap">
+        <div class="term-head">
+          <span>VPS OUTPUT</span>
+          <span id="vpsLogMeta">systemd / ssh2</span>
+        </div>
+        <pre id="deployProgress">等待操作...</pre>
+      </div>
+    </section>
+
+    <section>
+      <div class="card-head">
+        <h2>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+          ntfy 手机推送
+        </h2>
+      </div>
+      <div class="field">
+        <div class="field-label"><span>服务地址</span></div>
+        <input id="ntfyServer" type="url" value="https://ntfy.sh" aria-label="ntfy 服务地址">
+      </div>
+      <div class="field">
+        <div class="field-label"><span>频道 Topic</span></div>
+        <div class="inline-input">
+          <input id="topic" type="text" placeholder="建议使用高随机频道名" aria-label="ntfy Topic">
+          <button id="randomTopic" type="button">随机生成</button>
+        </div>
+      </div>
+      <div class="field">
+        <div class="field-label"><span>通知触发条件</span><span class="field-hint">可按需勾选，全不选即静音</span></div>
+        <div class="event-grid">
+          <label class="check-chip"><input id="evAcquired" type="checkbox" checked><span>抢到 GPU</span></label>
+          <label class="check-chip"><input id="evRoundFailed" type="checkbox" checked><span>整轮无卡</span></label>
+          <label class="check-chip"><input id="evError" type="checkbox" checked><span>守候异常 / 待核实</span></label>
+          <label class="check-chip"><input id="evForward" type="checkbox" checked><span>转发中断</span></label>
+        </div>
+      </div>
+      <div class="field">
+        <div class="field-label"><span>发布令牌 (可选)</span></div>
+        <input id="ntfyToken" type="password" placeholder="公共 ntfy.sh 留空；私有频道填 Token" autocomplete="off" aria-label="ntfy 发布令牌">
+      </div>
+      <div class="btn-row">
+        <button id="ntfySave" type="button">保存通知设置</button>
+        <button id="ntfyTest" class="primary" type="button">保存并发送测试</button>
+      </div>
+    </section>
+
+    <section>
+      <div class="card-head">
+        <h2>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 17l6-6-6-6"/><path d="M12 19h8"/></svg>
+          SSH 端口转发
+        </h2>
+        <span id="fwdPill" class="pill"><span class="dot"></span>未连接</span>
+      </div>
+      <p class="card-desc">可选：将 Colab 远端模型端口映射回本机 127.0.0.1；只抢卡可忽略。</p>
+      <div class="form-grid">
+        <div class="field">
+          <div class="field-label"><span>本地监听端口</span></div>
+          <input id="local" type="number" value="30000">
+        </div>
+        <div class="field">
+          <div class="field-label"><span>Colab 远端端口</span></div>
+          <input id="remote" type="number" value="30000">
+        </div>
+      </div>
+      <div class="field">
+        <div class="field-label"><span>指定实例名称</span><span class="field-hint">留空则自动接管</span></div>
+        <input id="runtime" type="text" placeholder="可选，多台卡同时在线时才填 runtimes/xxx" aria-label="Colab 实例">
+      </div>
+      <label class="switch-row">
+        <span>从远程 VPS 守候状态自动接管</span>
+        <input id="useVps" type="checkbox">
+      </label>
+      <div class="btn-row">
+        <button id="fStart" class="primary" type="button">启动转发</button>
+        <button id="fStop" class="danger" type="button">关闭</button>
+        <button id="copyAddress" type="button">复制本地地址</button>
+      </div>
+      <div class="status-bar">
+        <output id="forward">未连接</output>
+      </div>
+    </section>
+
+    <section>
+      <div class="card-head">
+        <h2>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          Google OAuth 授权
+        </h2>
+      </div>
+      <div class="btn-row">
+        <a class="pill" href="https://console.cloud.google.com/apis/library/colaboratory.googleapis.com" target="_blank" rel="noopener">1. 启用 Colab API ↗</a>
+        <a class="pill" href="https://console.cloud.google.com/auth/clients/create" target="_blank" rel="noopener">2. 创建桌面客户端 ↗</a>
+      </div>
+      <label id="drop" class="dropzone">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        <strong id="dropTitle">点击或拖入 client_secret.json</strong>
+        <span>仅保存至本机私有目录，绝不上传外网</span>
+        <input id="file" class="sr-only" type="file" accept=".json,application/json">
+      </label>
+      <button id="login" class="accent" type="button">一键登录 Google 账号</button>
+    </section>
+
+    <section>
+      <div class="card-head">
+        <h2>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+          MCP 客户端接入
+        </h2>
+      </div>
+      <p class="card-desc">自动填充本机 Node 与脚本路径，直接粘入 Orca / Cursor / Claude Desktop。</p>
+      <div class="btn-row">
+        <button id="mcp" type="button">生成配置</button>
+        <button id="copyMcp" class="primary" type="button">一键复制 JSON</button>
+      </div>
+      <div class="term-wrap">
+        <pre id="mcpJson">// 点击上方按钮生成 mcpServers 配置</pre>
+      </div>
+    </section>
+  </div>
+</main>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const secret = new URLSearchParams(location.hash.slice(1)).get('token');
+history.replaceState(null,'',location.pathname);
+const label = (id,text) => {$(id).textContent=text;};
+const clock = () => new Date().toLocaleTimeString('zh-CN',{hour12:false});
+function toast(text,kind='info') {
+  const el=$('notice');
+  el.className=kind;
+  el.textContent=text ? '['+clock()+'] '+text : '';
+  if(text){void el.offsetWidth;el.classList.add('pulse');}
+}
+function flashBtn(btn){
+  if(!btn)return;
+  btn.classList.remove('done');
+  void btn.offsetWidth;
+  btn.classList.add('done');
+  setTimeout(()=>btn.classList.remove('done'),650);
+}
+async function withBusy(btn,busyText,fn){
+  if(!btn) return fn();
+  const prevText=btn.textContent;
+  const prevDisabled=btn.disabled;
+  btn.disabled=true;
+  btn.classList.add('busy');
+  if(busyText) btn.textContent=busyText;
+  try {
+    const res=await fn();
+    flashBtn(btn);
+    return res;
+  } finally {
+    btn.classList.remove('busy');
+    btn.textContent=prevText;
+    btn.disabled=prevDisabled;
+    if(btn.id==='watchStart'||btn.id==='unlock')showWatch(localState);
+  }
+}
+function request(key,data={},signal) {
+  return fetch('/api/'+key,{method:'POST',headers:{'X-Orca-Token':secret,'Content-Type':'application/json'},body:JSON.stringify(data),signal});
+}
+async function api(key,data) {
+  const response=await request(key,data);
+  if(response.status===403) throw Error('会话无效。请从启动命令提供的地址重新打开。');
+  const result=await response.json();
+  if(!response.ok) throw Error(result.error||'操作失败');
+  return result;
+}
+const handle = fn => async event => {
+  event.preventDefault();
+  try { await fn(event); } catch(err) { toast(err.message,'err'); }
+};
+function click(id,fn,busyText){
+  const btn=$(id);
+  btn.addEventListener('click',handle(event => withBusy(btn,busyText,() => fn(event,btn))));
+}
+
+let localState, vpsReady, watchRequested, tunnel, firstSummary=true;
+const defaultShape=acc=>acc==='A100'?'SHAPE_HIGHMEM':'SHAPE_STANDARD';
+const gpuOrder=['G4','A100','L4','T4'];
+const shapeLabel=sh=>sh==='SHAPE_HIGHMEM'?'高内存 (HIGHMEM)':'标准内存 (STANDARD)';
+let eligibleOptions=[];
+let targetRows=[{accelerator:'G4',shape:'SHAPE_STANDARD',attempts:4}];
+
+function buildEligibleOptions(eligibleSpecs){
+  const list=[];
+  for(const acc of gpuOrder){
+    const raw=eligibleSpecs?.[acc]||[];
+    const ordered=['HIGHMEM','STANDARD'].filter(s=>raw.includes(s)).concat(raw.filter(s=>s!=='HIGHMEM'&&s!=='STANDARD'));
+    for(const sh of ordered){
+      list.push({accelerator:acc,shape:'SHAPE_'+sh.replace(/^SHAPE_/,'')});
+    }
+  }
+  return list;
+}
+
+function optionPool(){
+  if(eligibleOptions.length) return eligibleOptions;
+  return [
+    {accelerator:'G4',shape:'SHAPE_STANDARD'},
+    {accelerator:'A100',shape:'SHAPE_HIGHMEM'},
+    {accelerator:'A100',shape:'SHAPE_STANDARD'},
+    {accelerator:'L4',shape:'SHAPE_STANDARD'},
+    {accelerator:'T4',shape:'SHAPE_STANDARD'},
+  ];
+}
+
+function renderTargets(){
+  const pool=optionPool();
+  const list=$('targetList');
+  const nodes=targetRows.map((row,idx)=>{
+    const wrap=document.createElement('div');
+    wrap.className='target-row';
+
+    const rank=document.createElement('span');
+    rank.className='target-rank';
+    rank.textContent='#'+(idx+1);
+    wrap.appendChild(rank);
+
+    const sel=document.createElement('select');
+    sel.setAttribute('aria-label','第 '+(idx+1)+' 优先 GPU');
+    const curKey=row.accelerator+'|'+row.shape;
+    let hasCur=false;
+    for(const opt of pool){
+      const key=opt.accelerator+'|'+opt.shape;
+      if(key===curKey) hasCur=true;
+      const el=document.createElement('option');
+      el.value=key;
+      el.textContent=opt.accelerator+' · '+shapeLabel(opt.shape);
+      sel.appendChild(el);
+    }
+    if(!hasCur){
+      const el=document.createElement('option');
+      el.value=curKey;
+      el.textContent=row.accelerator+' · '+shapeLabel(row.shape)+(eligibleOptions.length?'（当前无资格）':'');
+      sel.insertBefore(el,sel.firstChild);
+    }
+    sel.value=curKey;
+    sel.addEventListener('change',()=>{
+      const [accelerator,shape]=sel.value.split('|');
+      targetRows[idx]={...targetRows[idx],accelerator,shape};
+    });
+    wrap.appendChild(sel);
+
+    const num=document.createElement('input');
+    num.type='number';
+    num.min='1';
+    num.max='20';
+    num.value=String(row.attempts);
+    num.setAttribute('aria-label','每轮申请次数');
+    num.addEventListener('change',()=>{
+      const v=Math.max(1,Math.min(20,Math.round(Number(num.value)||1)));
+      num.value=String(v);
+      targetRows[idx]={...targetRows[idx],attempts:v};
+    });
+    wrap.appendChild(num);
+
+    const unit=document.createElement('span');
+    unit.className='target-unit';
+    unit.textContent='次';
+    wrap.appendChild(unit);
+
+    const ctrls=document.createElement('div');
+    ctrls.className='target-ctrls';
+    const up=document.createElement('button');
+    up.type='button';
+    up.className='icon-btn';
+    up.textContent='↑';
+    up.title='提高优先级';
+    up.disabled=idx===0;
+    up.addEventListener('click',()=>{
+      [targetRows[idx-1],targetRows[idx]]=[targetRows[idx],targetRows[idx-1]];
+      renderTargets();
+    });
+    const del=document.createElement('button');
+    del.type='button';
+    del.className='icon-btn danger';
+    del.textContent='×';
+    del.title='删除此目标';
+    del.disabled=targetRows.length<=1;
+    del.addEventListener('click',()=>{
+      targetRows.splice(idx,1);
+      renderTargets();
+    });
+    ctrls.append(up,del);
+    wrap.appendChild(ctrls);
+    return wrap;
+  });
+  list.replaceChildren(...nodes);
+  $('addTarget').disabled=targetRows.length>=4;
+}
+
+function readTargets(){
+  return targetRows.map(r=>({
+    accelerator:r.accelerator,
+    shape:r.shape||defaultShape(r.accelerator),
+    attempts:Math.max(1,Math.min(20,Math.round(Number(r.attempts)||1))),
+  }));
+}
+renderTargets();
+
+function showWatch(state) {
+  localState=state;
+  const isLive=Boolean(state?.active||watchRequested);
+  const blocked=state?.phase==='unconfirmed' || (state?.request_pending && !isLive);
+  $('unlock').hidden=!blocked || isLive;
+  $('watchStart').disabled=Boolean(blocked||isLive);
+  const pill=$('watchPill');
+  pill.className='pill'+(blocked && !isLive?' warn':isLive?' ok':'');
+  if(!state) {
+    pill.lastChild.textContent='空闲';
+    label('watch','空闲');
+    return;
+  }
+  pill.lastChild.textContent=(blocked && !isLive)?'待核实':(isLive?'运行中':state.phase);
+  const wait=Math.max(0,Math.ceil(((state.next_request_at||0)-Date.now())/1000));
+  label('watch',((blocked && !isLive)?'待核实 · ':'')+state.phase+' · 第 '+(state.round||0)+' 轮 · '+(state.attempts||0)+' 次'+(wait?' · 等待 '+wait+' 秒':''));
+}
+
+function showForward(address){
+  tunnel=address;
+  const pill=$('fwdPill');
+  pill.className='pill'+(address?' ok':'');
+  pill.lastChild.textContent=address?'已打通':'未连接';
+  label('forward',address||'未连接');
+}
+
+async function summary(){
+  const data=await api('summary');
+  label('cu',data.cu!=null?Number(data.cu).toFixed(2):'—');
+  label('rate',data.rate!=null?Number(data.rate).toFixed(2):'—');
+  label('active',data.runtimes.length);
+  label('warning',data.runtimes.length?'活跃实例正在消耗 CU，用完请及时释放':'');
+  label('auth',data.authorized?'Google 已授权':'等待授权或网络');
+  $('authPill').className='pill'+(data.authorized?' ok':'');
+  const allGpus=['G4','A100','L4','T4'];
+  const eligibleSet=new Set(data.eligible||[]);
+  const eligibleSpecs=data.eligible_specs||{};
+  $('eligible').replaceChildren(...allGpus.map(gpu=>{
+    const badge=document.createElement('span');
+    const shapes=eligibleSpecs[gpu]||[];
+    const on=eligibleSet.has(gpu);
+    badge.className='badge'+(on?' on':'');
+    const tag=shapes.length ? (shapes.includes('HIGHMEM') && shapes.includes('STANDARD') ? 'STD/HIGH' : shapes.includes('HIGHMEM') ? 'HIGHMEM' : 'STD') : '';
+    badge.textContent=tag ? gpu+' · '+tag : gpu;
+    badge.title=on ? '当前账号可用规格：'+shapes.join(', ') : '当前账号无此 GPU 资格';
+    return badge;
+  }));
+  const nextEligible=buildEligibleOptions(eligibleSpecs);
+  const eligibleChanged=JSON.stringify(nextEligible)!==JSON.stringify(eligibleOptions);
+  eligibleOptions=nextEligible;
+  showWatch(data.local);
+  showForward(data.forward);
+  vpsReady=data.vps;
+  $('remoteSync').hidden=!vpsReady;
+  if(vpsReady && $('remoteState').textContent==='未配置'){
+    label('remoteState','已就绪');
+    $('vpsPill').className='pill ok';
+    remoteStatus();
+  }
+  let shouldRenderTargets=eligibleChanged;
+  if(firstSummary){
+    firstSummary=false;
+    shouldRenderTargets=true;
+    $('interval').value=data.settings.interval_sec;
+    $('rounds').value=data.settings.max_rounds;
+    if(data.settings.targets.length){
+      targetRows=data.settings.targets.slice(0,4).map(t=>({
+        accelerator:t.accelerator,
+        shape:t.shape||defaultShape(t.accelerator),
+        attempts:Number(t.attempts)||2,
+      }));
+    }else if(eligibleOptions.length){
+      targetRows=[{...eligibleOptions[0],attempts:4}];
+    }
+    if(data.settings.ntfy_server)$('ntfyServer').value=data.settings.ntfy_server;
+    $('topic').value=data.settings.ntfy_topic;
+    const evSet=new Set(data.settings.ntfy_events||['gpu_acquired','round_failed','watcher_stopped_error','forward_event']);
+    $('evAcquired').checked=evSet.has('gpu_acquired');
+    $('evRoundFailed').checked=evSet.has('round_failed');
+    $('evError').checked=evSet.has('watcher_stopped_error');
+    $('evForward').checked=evSet.has('forward_event');
+    if(data.settings.vps_host){
+      $('host').value=data.settings.vps_host;
+      $('port').value=data.settings.vps_port??22;
+      $('user').value=data.settings.vps_user||'root';
+    }
+  }
+  if(shouldRenderTargets) renderTargets();
+}
+
+async function upload(file){
+  if(!file)return;
+  await api('client',JSON.parse(await file.text()));
+  label('dropTitle','已载入：'+file.name);
+  toast('桌面 OAuth 客户端已保存','ok');
+}
+$('file').addEventListener('change',handle(()=>upload($('file').files[0])));
+$('drop').addEventListener('dragover',e=>{e.preventDefault();$('drop').classList.add('drag');});
+$('drop').addEventListener('dragleave',()=>$('drop').classList.remove('drag'));
+$('drop').addEventListener('drop',handle(e=>{$('drop').classList.remove('drag');return upload(e.dataTransfer.files[0]);}));
+
+click('refreshBtn',()=>summary().then(()=>toast('状态已刷新','ok')),'刷新中…');
+click('login',()=>api('login').then(()=>toast('已打开浏览器，请在弹出的 Google 页面完成授权','info')),'打开授权页…');
+
+click('addTarget',()=>{
+  if(targetRows.length>=4) return;
+  const pool=optionPool();
+  const used=new Set(targetRows.map(r=>r.accelerator+'|'+r.shape));
+  const next=pool.find(o=>!used.has(o.accelerator+'|'+o.shape))||pool[0];
+  targetRows.push({accelerator:next.accelerator,shape:next.shape,attempts:2});
+  renderTargets();
+  toast('已添加第 '+targetRows.length+' 顺位目标：'+next.accelerator,'info');
+});
+
+function watchPayload(ack){
+  return {targets:readTargets(),ack,interval:+$('interval').value,rounds:+$('rounds').value};
+}
+function start(ack){
+  return api('watch/start',watchPayload(ack))
+    .then(()=>{watchRequested=true;toast(ack?'已解锁并重新开始本机守候':'已启动本机守候','ok');showWatch(localState);});
+}
+click('watchStart',()=>start(false),'启动中…');
+click('watchSave',()=>api('watch/save',watchPayload(false)).then(()=>toast(vpsReady?'守候策略已保存，点右侧“一键同步到 VPS”即可生效':'守候策略已保存','ok')),'保存中…');
+click('watchStop',()=>api('watch/stop').then(r=>toast(r.stopping?'正在停止本机守候…':'当前没有运行中的本机守候',r.stopping?'info':'warn')),'停止中…');
+click('unlock',async()=>{if(confirm('已在 Colab 管理页核对上一笔申请结果，确认重新开始？'))await start(true);},'解锁中…');
+
+$('vps').addEventListener('submit',handle(async ()=>{
+  const btn=$('vpsSubmit');
+  try{
+    const info=await withBusy(btn,'探测指纹…',()=>api('vps/probe',{host:$('host').value,port:+$('port').value,user:$('user').value}));
+    if(!confirm('请与可信渠道提供的 VPS 主机指纹比对：\n'+info.fingerprint+'\n确认后才会发送密码。')){
+      toast('已取消 VPS 部署','warn');
+      return;
+    }
+    label('deployProgress','正在部署...');
+    label('vpsLogMeta','部署中 · '+clock());
+    await withBusy(btn,'提交部署…',()=>api('vps/deploy',{fingerprint:info.fingerprint,password:$('password').value}));
+    toast('已提交 VPS 部署，下方实时显示 6 步进度','info');
+  }finally{$('password').value='';}
+}));
+
+let refreshingRemote=false;
+async function remoteStatus(){
+  if(document.hidden||!vpsReady||refreshingRemote)return;
+  refreshingRemote=true;
+  try{
+    const data=await api('vps/service',{action:'state'});
+    const blocked=data.state?.phase==='unconfirmed' || (data.state?.request_pending && !data.state?.running);
+    $('remoteUnlock').hidden=!blocked;
+    $('vpsPill').className='pill'+(blocked?' warn':data.state?.running?' ok':'');
+    label('remoteState',data.state?(blocked?'待核实 · ':'')+data.state.phase+' · '+data.state.round+' 轮':'等待 VPS 状态');
+  }catch{
+    $('remoteUnlock').hidden=true;
+    $('vpsPill').className='pill';
+    label('remoteState','暂未读取到 VPS 状态');
+  }finally{refreshingRemote=false;}
+}
+click('remoteUnlock',async()=>{
+  if(!confirm('已在 Colab 管理页核对 VPS 上一笔申请结果，确认解锁并重启远端守候？')) return;
+  await api('vps/service',{action:'unlock'});
+  $('remoteUnlock').hidden=true;
+  toast('已解锁并重启 VPS 守候服务','ok');
+  await remoteStatus();
+},'解锁中…');
+click('remoteSync',async()=>{
+  try{
+    await api('watch/save',watchPayload(false));
+    await api('ntfy/save',readNtfyPayload());
+  }finally{$('ntfyToken').value='';}
+  label('deployProgress','正在同步最新策略、通知设置与代码到 VPS...');
+  label('vpsLogMeta','同步中 · '+clock());
+  await api('vps/sync');
+  toast('已发起免密一键同步，下方实时显示进度','info');
+},'同步中…');
+click('remoteStart',async()=>{
+  await api('vps/service',{action:'start'});
+  toast('已启动 VPS 守候服务','ok');
+  await remoteStatus();
+},'启动中…');
+click('remoteStop',async()=>{
+  await api('vps/service',{action:'stop'});
+  toast('已停止 VPS 守候服务','warn');
+  await remoteStatus();
+},'停止中…');
+click('remoteLogs',async()=>{
+  const r=await api('vps/service',{action:'logs'});
+  label('deployProgress',r.logs||'(暂无日志)');
+  $('deployProgress').scrollTop=$('deployProgress').scrollHeight;
+  label('vpsLogMeta','日志更新于 '+clock());
+  toast('远端日志已拉取','ok');
+},'拉取中…');
+
+click('fStart',async()=>{
+  await api('forward/start',{local:+$('local').value,remote:+$('remote').value,runtime:$('runtime').value,vps:$('useVps').checked});
+  label('forward','连接中...');
+  toast('正在建立 SSH 转发…','info');
+},'启动中…');
+click('fStop',()=>api('forward/stop').then(()=>toast('已关闭 SSH 转发','info')),'关闭中…');
+click('copyAddress',async()=>{
+  if(!tunnel){toast('当前尚未建立转发连接，无地址可复制','warn');return;}
+  await navigator.clipboard.writeText(tunnel);
+  toast('本地地址已复制到剪贴板','ok');
+});
+click('randomTopic',()=>{
+  $('topic').value='orca-'+Array.from(crypto.getRandomValues(new Uint8Array(18)),n=>n.toString(16).padStart(2,'0')).join('');
+  toast('已生成新的随机频道名，请在手机 ntfy App 订阅','ok');
+});
+function readNtfyPayload(){
+  const events=[];
+  if($('evAcquired').checked) events.push('gpu_acquired');
+  if($('evRoundFailed').checked) events.push('round_failed');
+  if($('evError').checked) events.push('watcher_stopped_error');
+  if($('evForward').checked) events.push('forward_event');
+  return {server:$('ntfyServer').value,topic:$('topic').value.trim(),token:$('ntfyToken').value,events};
+}
+click('ntfySave',async()=>{
+  try{
+    await api('ntfy/save',readNtfyPayload());
+    toast(vpsReady?'通知设置已保存（点“一键同步到 VPS”同步生效）':'通知设置已保存','ok');
+  }finally{$('ntfyToken').value='';}
+},'保存中…');
+click('ntfyTest',async()=>{
+  try{
+    const r=await api('ntfy/test',readNtfyPayload());
+    toast(r.sent?'通知设置已保存，测试通知已发出':'通知发送失败，请检查网络或配置',r.sent?'ok':'err');
+  }finally{$('ntfyToken').value='';}
+},'发送中…');
+click('mcp',async()=>{
+  label('mcpJson',JSON.stringify(await api('mcp'),null,2));
+  toast('MCP 配置已生成','ok');
+},'生成中…');
+click('copyMcp',async()=>{
+  if(!$('mcpJson').textContent||$('mcpJson').textContent.startsWith('//')){
+    label('mcpJson',JSON.stringify(await api('mcp'),null,2));
+  }
+  await navigator.clipboard.writeText($('mcpJson').textContent);
+  toast('MCP 配置已复制到剪贴板','ok');
+},'复制中…');
+
+async function events(){
+  const response=await request('events');
+  if(!response.ok)throw Error('无法连接本地事件流');
+  const reader=response.body.pipeThrough(new TextDecoderStream()).getReader();
+  let buffer='';
+  while(true){
+    const {value,done}=await reader.read();if(done)break;
+    buffer+=value;
+    const packets=buffer.split('\n\n');buffer=packets.pop();
+    for(const packet of packets){
+      const match=/^event: ([a-z]+)\ndata: (.+)$/.exec(packet);
+      if(!match)continue;
+      const [,type,json]=match,data=JSON.parse(json);
+      if(type==='watch'){if(data && !data.active && !data.running)watchRequested=false;showWatch(data);}
+      if(type==='forward'){showForward(data);if(data)toast('SSH 转发已打通：'+data,'ok');}
+      if(type==='notice'){if(!localState?.active)watchRequested=false;toast(data,/失败|超时|错误/.test(String(data))?'err':'ok');}
+      if(type==='deploy'){
+        $('deployProgress').textContent+='\n'+(data.step?data.step+'/6 '+data.message:data.done?'部署完成':data.message);
+        $('deployProgress').scrollTop=$('deployProgress').scrollHeight;
+        label('vpsLogMeta',(data.done?'部署完成 · ':data.failed?'部署失败 · ':'部署中 · ')+clock());
+        if(data.done){vpsReady=true;$('remoteSync').hidden=false;toast('VPS 同步/部署完成，守候服务已启用','ok');remoteStatus();}
+        if(data.failed){toast('VPS 部署失败：'+data.message,'err');}
+      }
+    }
+  }
+}
+
+if(secret){
+  summary().catch(e=>toast(e.message,'err'));
+  events().catch(e=>toast(e.message,'err'));
+  setInterval(()=>showWatch(localState),1000);
+  setInterval(remoteStatus,30000);
+  setInterval(()=>{if(!document.hidden)summary().catch(()=>{});},20000);
+  document.addEventListener('visibilitychange',remoteStatus);
+}else{
+  toast('请从命令行启动面板，或使用启动时提供的完整地址。','warn');
+}
+</script>
+</body>
+</html>
