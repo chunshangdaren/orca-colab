@@ -8,6 +8,14 @@
 | 本地 Web | 完成 OAuth，配置守候，查看 SSE 进度，部署 VPS、通知和转发 | node cli.mjs ui |
 | VPS 守候 | 用 systemd 持续守候，取得实例后停止，通过 ntfy 通知 | node cli.mjs deploy-vps --host HOST --user USER |
 
+## 让 AI Agent 自动部署
+
+支持终端的 AI Agent（如 Orca、Codex、Claude Code、Cursor、Antigravity）拉取仓库后会自动读取根目录的 `AGENTS.md`，按标准流程完成环境检查、依赖安装、自检、面板启动与 MCP 配置（仅 Google 浏览器授权与 VPS 指纹/首次密码需要本人确认）。直接把下面这句话发给你的 Agent 即可：
+
+```text
+请克隆 https://github.com/chunshangdaren/orca-colab 并严格按照仓库里的 AGENTS.md 完成本地安装、自检与部署，需要我本人完成 Google OAuth 登录或 VPS 指纹确认时再提示我。
+```
+
 ## 准备 Node 和 OAuth
 
 1. 安装 Node.js 22 或更新版本。在本地源码目录运行 npm install。依赖 ssh2 用于 VPS 初始化和远端服务管理。上传到 VPS 的守候运行文件无需执行 npm install。
