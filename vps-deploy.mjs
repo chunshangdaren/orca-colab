@@ -135,7 +135,7 @@ export function updateKnownHostsContent(existing, hostName, keyType, keyBase64) 
   return kept.join('\n') + '\n';
 }
 export function buildRemoteConfig(settings = {}, env = process.env) {
-  const keys = ['runtime_id','interval_sec','round_pause_sec','max_rounds','max_duration_sec','targets','allow_multiple_runtimes','ntfy_server','ntfy_topic','ntfy_events','ntfy_ipv4_only'];
+  const keys = ['runtime_id','interval_sec','round_pause_sec','op_timeout_sec','max_rounds','max_duration_sec','targets','allow_multiple_runtimes','ntfy_server','ntfy_topic','ntfy_events','ntfy_ipv4_only'];
   const safe = Object.fromEntries(keys.filter(key => Object.hasOwn(settings,key)).map(key => [key,settings[key]]));
   if (safe.targets) safe.targets = safe.targets.map(({accelerator,shape,variant,attempts,maxAttempts}) => ({accelerator,shape,variant,attempts:attempts ?? maxAttempts}));
   if (safe.ntfy_server) {

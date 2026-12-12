@@ -322,7 +322,7 @@ async function watch(
     minIntervalSec = MIN_INTERVAL_SEC,
     minRoundPauseSec = MIN_ROUND_PAUSE_SEC,
     opPollMs = 2500,
-    opTimeoutMs = 180000,
+    opTimeoutMs,
   } = {}
 ) {
   const targets = normalizeTargets(cfg);
@@ -333,6 +333,7 @@ async function watch(
 
   const intervalSec = clampInt(cfg.interval_sec, 30, minIntervalSec, MAX_INTERVAL_SEC);
   const roundPauseSec = clampInt(cfg.round_pause_sec, 60, minRoundPauseSec, MAX_ROUND_PAUSE_SEC);
+  const effectiveOpTimeoutMs = opTimeoutMs ?? clampInt(cfg.op_timeout_sec, 420, 60, 900) * 1000;
   const maxRounds = Number(maxRoundsOverride ?? cfg.max_rounds ?? 0);
   const maxDurationSec = Number(maxDurationOverride ?? cfg.max_duration_sec ?? 86400);
   if (!Number.isSafeInteger(maxRounds) || maxRounds < 0 || !Number.isSafeInteger(maxDurationSec) || maxDurationSec < 0 || maxDurationSec > 2147483) {
@@ -512,14 +513,27 @@ async function watch(
     if (!/^operations\/[A-Za-z0-9._~%-]+$/.test(clean)) {
       throw new Error('Missing or invalid Colab operation name.');
     }
-    const deadline = Date.now() + opTimeoutMs;
+    const started = Date.now();
+    const deadline = started + effectiveOpTimeoutMs;
+    let pollErrors = 0;
     while (Date.now() < deadline) {
       if (signal.aborted) return { cancelled: true };
-      const op = await colabRequest('/v1/' + clean, reqOpts);
-      if (op.done) return op;
-      if (!(await sleepSafe(opPollMs))) return { cancelled: true };
+      try {
+        const op = await colabRequest('/v1/' + clean, reqOpts);
+        pollErrors = 0;
+        if (op.done) return op;
+      } catch (err) {
+        if (signal.aborted) return { cancelled: true };
+        pollErrors++;
+        if (err.fatal || (err.status >= 400 && err.status < 500 && !err.rateLimit) || pollErrors >= 3) {
+          throw err;
+        }
+        addLog(`Operation poll transient error (${pollErrors}/3): ${err?.message || err}`, 'warn');
+      }
+      const stepMs = Date.now() - started >= 30000 ? Math.max(opPollMs, 5000) : opPollMs;
+      if (!(await sleepSafe(stepMs))) return { cancelled: true };
     }
-    throw new Error('Timed out waiting for Colab allocation operation.');
+    throw new Error(`Timed out waiting for Colab allocation operation (${Math.round(effectiveOpTimeoutMs / 1000)}s).`);
   };
 
   try {
