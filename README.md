@@ -2,6 +2,8 @@
 
 通过 Orca、浏览器或 Linux VPS 查询 Colab GPU 资格和 CU，并按账号资格守候 GPU。默认一轮申请四次 G4 Standard，再尝试两次 A100 High-RAM。High-RAM 指系统内存，实际显存以分配的 GPU 为准。
 
+![Orca Colab 本地 Web 面板预览](docs/dashboard-preview.png)
+
 | 模式 | 用途 | 启动 |
 | --- | --- | --- |
 | MCP | 在 Orca、Cursor 或 Claude Desktop 调用五个工具，执行一轮有限申请 | 配置 stdio 启动 node mcp-server.mjs |
