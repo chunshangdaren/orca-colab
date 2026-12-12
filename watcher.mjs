@@ -149,7 +149,11 @@ export function apiError(status, detail = {}) {
     (!throttled && /quota/i.test(message));
   err.capacity =
     !err.fatal &&
-    /insufficient.capacity|capacity.unavailable|no.available.(gpu|accelerator)|generic::resource_exhausted.*assignWithRetry/i.test(message);
+    !throttled &&
+    (status === 4 ||
+      status === 8 ||
+      status === 14 ||
+      /insufficient.capacity|capacity.unavailable|no.available.(gpu|accelerator)|deadline.exceeded|generic::resource_exhausted.*assignWithRetry/i.test(message));
   err.rateLimit = !err.fatal && throttled;
   return err;
 }
@@ -773,7 +777,7 @@ async function watch(
               addLog(`R${state.round}#${rAtt} (${reqSpec.accelerator}) operation rate-limited; backoff ${Math.round(backoffMs / 1000)}s`, 'warn');
             } else {
               backoffMs = intervalSec * 1000;
-              addLog(`R${state.round}#${rAtt} (${reqSpec.accelerator}) capacity unavailable.`, 'warn');
+              addLog(`R${state.round}#${rAtt} (${reqSpec.accelerator}) capacity unavailable (code ${op.error.code ?? 'unknown'}).`, 'warn');
             }
             op = null;
           }

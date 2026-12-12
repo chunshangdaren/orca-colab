@@ -42,9 +42,22 @@ function apiError(status, detail = {}) {
   const err = new Error('Colab rejected the request (' + status + ').');
   const reasons = (detail.details || []).map(entry => entry.reason || '').join(' ');
   const message = reasons + ' ' + (detail.message || '');
-  err.capacity = /insufficient.capacity|capacity.unavailable|no.available.(gpu|accelerator)|generic::resource_exhausted.*assignWithRetry/i.test(message)
-    && !/billing|quota|usage.limit|too.many.active|permission/i.test(message);
-  err.rateLimit = status === 429 || /RATE_LIMIT_EXCEEDED/.test(reasons);
+  const throttled = status === 429 || /RATE_LIMIT_EXCEEDED|TOO_MANY_REQUESTS/i.test(message);
+  const fatal =
+    status === 401 ||
+    status === 403 ||
+    status === 7 ||
+    status === 16 ||
+    /UNAUTHENTICATED|PERMISSION_DENIED|billing|usage.limit|too.many.active|permission/i.test(message) ||
+    (!throttled && /quota/i.test(message));
+  err.capacity =
+    !fatal &&
+    !throttled &&
+    (status === 4 ||
+      status === 8 ||
+      status === 14 ||
+      /insufficient.capacity|capacity.unavailable|no.available.(gpu|accelerator)|deadline.exceeded|generic::resource_exhausted.*assignWithRetry/i.test(message));
+  err.rateLimit = !fatal && throttled;
   err.status = status;
   return err;
 }
