@@ -1,12 +1,10 @@
 // Orca adaptation of agy-colab-panel. See LICENSE and README.md.
-import { randomUUID } from 'node:crypto';
 import readline from 'node:readline';
 import { setTimeout as delay } from 'node:timers/promises';
 import { authHeaders, fetchWithProxy, login } from './oauth.mjs';
 import { colab_panel_balance } from './watcher.mjs';
 
 const version = '0.1.0';
-const runtimeId = 'orca-colab-gpu';
 const empty = { type: 'object', properties: {}, additionalProperties: false };
 const shape = { type: 'string', enum: ['SHAPE_STANDARD', 'SHAPE_HIGHMEM', 'STANDARD', 'HIGHMEM'] };
 const integer = (minimum, maximum, defaultValue) => ({ type: 'integer', minimum, maximum, default: defaultValue });
@@ -148,7 +146,7 @@ async function runQueue(job, args, cancel) {
         job.active_target = target.accelerator;
         job.attempts++;
         delete job.operation;
-        const url = '/v1beta/runtimes?runtimeId=' + runtimeId + '&requestId=' + randomUUID();
+        const url = '/v1beta/runtimes';
         pending = true;
         let op;
         try {

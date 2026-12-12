@@ -326,8 +326,8 @@ async function watch(
   } = {}
 ) {
   const targets = normalizeTargets(cfg);
-  const runtimeId = String(cfg.runtime_id || 'orca-colab-ops').trim();
-  if (!/^[a-z](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(runtimeId)) {
+  const runtimeId = String(cfg.runtime_id || '').trim();
+  if (runtimeId && !/^[a-z](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(runtimeId)) {
     throw new Error('runtime_id must be 1-63 lowercase letters, digits, or hyphens.');
   }
 
@@ -516,11 +516,13 @@ async function watch(
     const started = Date.now();
     const deadline = started + effectiveOpTimeoutMs;
     let pollErrors = 0;
+    let lastShape = 'none';
     while (Date.now() < deadline) {
       if (signal.aborted) return { cancelled: true };
       try {
         const op = await colabRequest('/v1/' + clean, reqOpts);
         pollErrors = 0;
+        lastShape = `done=${Boolean(op?.done)} keys=${Object.keys(op || {}).join(',')}`;
         if (op.done) return op;
       } catch (err) {
         if (signal.aborted) return { cancelled: true };
@@ -533,7 +535,7 @@ async function watch(
       const stepMs = Date.now() - started >= 30000 ? Math.max(opPollMs, 5000) : opPollMs;
       if (!(await sleepSafe(stepMs))) return { cancelled: true };
     }
-    throw new Error(`Timed out waiting for Colab allocation operation (${Math.round(effectiveOpTimeoutMs / 1000)}s).`);
+    throw new Error(`Timed out waiting for Colab allocation operation (${Math.round(effectiveOpTimeoutMs / 1000)}s; ${lastShape}).`);
   };
 
   try {
@@ -676,7 +678,9 @@ async function watch(
           state.status_text = `[Round ${state.round} ${reqSpec.accelerator}/${reqSpec.shape}] Attempt ${rAtt}/${state.round_max_attempts}...`;
           persist();
 
-          const createPath = `/v1beta/runtimes?runtimeId=${runtimeId}&requestId=${randomUUID()}`;
+          const createPath = runtimeId
+            ? `/v1beta/runtimes?runtimeId=${runtimeId}&requestId=${randomUUID()}`
+            : '/v1beta/runtimes';
           let pending = true;
           let op;
 
