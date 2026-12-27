@@ -1,29 +1,57 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Orca Colab 隐私政策：说明 Google OAuth 权限用途、本地凭据存储、第三方数据传输、数据删除与撤销授权方式。">
-<meta name="color-scheme" content="dark">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#F4F6FA">
 <title>隐私政策 · Orca Colab</title>
+<link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
 <link rel="stylesheet" href="/assets/style.css">
 <script>
-(function(){try{var p=localStorage.getItem('lang');if(!p)p=(navigator.language||'').toLowerCase().startsWith('zh')?'zh':'en';document.documentElement.lang=p==='zh'?'zh-CN':'en';}catch(e){}})();
+(function(){try{var t=localStorage.getItem('theme');if(t!=='dark'&&t!=='light')t='light';document.documentElement.setAttribute('data-theme',t);document.documentElement.style.colorScheme=t;var p=localStorage.getItem('lang');if(!p)p=(navigator.language||'').toLowerCase().startsWith('zh')?'zh':'en';document.documentElement.lang=p==='zh'?'zh-CN':'en';}catch(e){}})();
 </script>
 </head>
-<body>
+<body data-page="privacy">
 <header class="site-header"><div class="wrap nav">
-  <a class="brand" href="/">Orca Colab</a>
-  <nav class="nav-links">
-    <a href="/" data-i18n="nav.home">首页</a>
-    <a href="/privacy" data-i18n="nav.privacy">隐私政策</a>
-    <a href="/terms" data-i18n="nav.terms">服务条款</a>
-    <a href="https://github.com/chunshangdaren/orca-colab" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
-    <button type="button" id="langToggle" class="lang-toggle" aria-label="Switch language">EN</button>
+  <a class="brand" href="/">
+    <img class="brand-logo" src="/assets/orca-logo.svg" alt="" width="34" height="34">
+    <span data-i18n="brand">Orca Colab</span>
+    <span class="brand-sub">BETA</span>
+  </a>
+  <nav class="nav-links" id="navLinks" aria-label="Main navigation">
+    <a class="nav-link" href="/" data-i18n="nav.home">首页</a>
+    <a class="nav-link" href="/#features" data-i18n="nav.features">功能</a>
+    <a class="nav-link" href="/#platforms" data-i18n="nav.platforms">平台</a>
+    <a class="nav-link active" href="/privacy" data-i18n="nav.privacy">隐私政策</a>
+    <a class="nav-link" href="/terms" data-i18n="nav.terms">服务条款</a>
   </nav>
+  <div class="nav-actions">
+    <button type="button" id="themeToggle" class="icon-btn" aria-label="Toggle color theme" title="Theme">
+      <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8Z"/></svg>
+      <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+    </button>
+    <button type="button" id="langToggle" class="lang-toggle" aria-label="Switch language">EN</button>
+    <a class="gh-btn" href="https://github.com/chunshangdaren/orca-colab" target="_blank" rel="noopener noreferrer" aria-label="GitHub repository">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.09 3.29 9.4 7.86 10.93.58.11.79-.25.79-.56 0-.27-.01-1.17-.02-2.12-3.2.7-3.88-1.36-3.88-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.19 1.76 1.19 1.03 1.75 2.69 1.25 3.34.95.1-.74.4-1.25.72-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.18-3.09-.12-.29-.51-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.78 0c2.2-1.49 3.16-1.18 3.16-1.18.63 1.59.24 2.76.12 3.05.74.81 1.18 1.83 1.18 3.09 0 4.41-2.7 5.38-5.27 5.67.41.36.78 1.06.78 2.14 0 1.54-.01 2.79-.01 3.17 0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg>
+      <span>GitHub</span>
+    </a>
+    <button type="button" id="menuToggle" class="icon-btn menu-toggle" aria-label="Menu" aria-expanded="false" aria-controls="navLinks">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+  </div>
 </div></header>
-<main class="wrap legal">
-  <div class="legal-head"><span class="badge">EFFECTIVE · 2026-12-27</span><h1 data-i18n="privacy.title">隐私政策</h1></div>
+
+<main>
+<div class="legal-hero">
+  <div class="wrap legal-hero-inner">
+    <span class="badge">EFFECTIVE · 2026-12-27</span>
+    <h1 data-i18n="privacy.title">隐私政策</h1>
+    <p class="legal-sub" data-i18n="legal.privacySub">适用于 Orca Colab 桌面端、Linux VPS 守候端与 Android 原生客户端的数据处理说明。</p>
+  </div>
+</div>
+<div class="wrap legal-body">
   <section><h2 data-i18n="privacy.s1.title">1. 项目性质与适用范围</h2><p data-i18n="privacy.s1.body">Orca Colab 是独立第三方开源项目，与 Google LLC 或 Google Colab 无官方隶属、赞助或背书关系。本政策适用于本项目桌面端、Linux VPS 守候端及 Android 原生客户端（公开测试版）。源代码公开于 GitHub，用户可自行审计数据处理行为。</p></section>
   <section><h2 data-i18n="privacy.s2.title">2. 我们请求的 Google OAuth 权限及用途</h2><p data-i18n="privacy.s2.body">本项目仅请求以下 OAuth Scope，用于代表用户访问本人 Google Colab 账号：</p>
     <ul>
@@ -45,8 +73,19 @@
   <section><h2 data-i18n="privacy.s6.title">6. 撤销 Google 授权</h2><p data-i18n="privacy.s6.body">用户可随时在 <a href="https://myaccount.google.com/permissions" target="_blank" rel="noopener noreferrer">Google 账号第三方应用与权限页面</a> 撤销 Orca Colab 的访问权限；撤销后本机保存的令牌将失效，需重新授权。Android 原生模式亦可通过 Google Play 服务清除授权缓存。</p></section>
   <section><h2 data-i18n="privacy.s7.title">7. Google API Services User Data Policy 合规声明</h2><p data-i18n="privacy.s7.body">本项目对从 Google API 获取的数据的使用与传输符合 <a href="https://developers.google.com/terms/api-services-user-data-policy" target="_blank" rel="noopener noreferrer">Google API Services User Data Policy</a>（包括 Limited Use 要求）：仅用于向用户提供所请求的 Colab 状态监测、GPU 资格查询与运行时申请功能；不将访问权限或用户数据传输给第三方用于广告、营销或独立画像，也不在未经用户同意的情况下转移给其他服务。</p></section>
   <section><h2 data-i18n="privacy.s8.title">8. 联系方式</h2><p data-i18n="privacy.s8.body">隐私相关问题请联系 <a href="mailto:hello@chunshangdaren.com">hello@chunshangdaren.com</a>。</p></section>
+</div>
 </main>
-<footer class="site-footer"><div class="wrap footer-inner"><span>© 2026 Orca Colab · MIT License</span><span><a href="/">首页</a> · <a href="/terms">服务条款</a> · <a href="https://github.com/chunshangdaren/orca-colab" target="_blank" rel="noopener noreferrer">GitHub</a></span></div></footer>
+
+<footer class="site-footer"><div class="wrap footer-inner">
+  <span>© 2026 Orca Colab · MIT License</span>
+  <div class="footer-links">
+    <a href="/" data-i18n="nav.home">首页</a>
+    <a href="/terms" data-i18n="nav.terms">服务条款</a>
+    <a href="https://github.com/chunshangdaren/orca-colab" target="_blank" rel="noopener noreferrer">GitHub</a>
+    <a href="mailto:hello@chunshangdaren.com">hello@chunshangdaren.com</a>
+  </div>
+</div></footer>
 <script src="/assets/i18n.js"></script>
+<script src="/assets/site.js"></script>
 </body>
 </html>

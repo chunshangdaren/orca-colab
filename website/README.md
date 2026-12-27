@@ -7,8 +7,11 @@
 - `index.html`：项目介绍、功能、平台状态、开始使用、GitHub 与联系方式
 - `privacy.html` / `privacy/index.html`：隐私政策（中文，支持 EN 切换）
 - `terms.html` / `terms/index.html`：服务条款（中文，支持 EN 切换）
-- `assets/style.css`：响应式暗色科技风样式
+- `assets/style.css`：「深海虎鲸」浅色高级科技风样式，支持深色模式与响应式布局
 - `assets/i18n.js`：中英文双语词典与切换逻辑
+- `assets/site.js`：深浅色主题切换与记忆、移动端导航、轻量滚动入场动画
+- `assets/ocean-sea.svg` / `assets/orca-logo.svg`：与 Android `ocean_sea` / `ocean_logo` 一致的虎鲸插画与 Logo
+- `assets/app-*.webp`：真实 APP 运行截图（无个人账号与余额信息，日志已脱敏）
 - `evidence/`：公网截图、HTTP/DNS 检查结果与配置记录
 - `交付报告.md`：本次官网搭建与 Google OAuth 发布准备验收报告
 
