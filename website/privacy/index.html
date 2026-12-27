@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Orca Colab 隐私政策：说明 Google OAuth 权限用途、本地凭据存储、第三方数据传输、数据删除与撤销授权方式。">
+<meta name="color-scheme" content="dark">
+<title>隐私政策 · Orca Colab</title>
+<link rel="stylesheet" href="/assets/style.css">
+<script>
+(function(){try{var p=localStorage.getItem('lang');if(!p)p=(navigator.language||'').toLowerCase().startsWith('zh')?'zh':'en';document.documentElement.lang=p==='zh'?'zh-CN':'en';}catch(e){}})();
+</script>
+</head>
+<body>
+<header class="site-header"><div class="wrap nav">
+  <a class="brand" href="/">Orca Colab</a>
+  <nav class="nav-links">
+    <a href="/" data-i18n="nav.home">首页</a>
+    <a href="/privacy" data-i18n="nav.privacy">隐私政策</a>
+    <a href="/terms" data-i18n="nav.terms">服务条款</a>
+    <a href="https://github.com/chunshangdaren/orca-colab" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+    <button type="button" id="langToggle" class="lang-toggle" aria-label="Switch language">EN</button>
+  </nav>
+</div></header>
+<main class="wrap legal">
+  <div class="legal-head"><span class="badge">EFFECTIVE · 2026-12-27</span><h1 data-i18n="privacy.title">隐私政策</h1></div>
+  <section><h2 data-i18n="privacy.s1.title">1. 项目性质与适用范围</h2><p data-i18n="privacy.s1.body">Orca Colab 是独立第三方开源项目，与 Google LLC 或 Google Colab 无官方隶属、赞助或背书关系。本政策适用于本项目桌面端、Linux VPS 守候端及 Android 原生客户端（公开测试版）。源代码公开于 GitHub，用户可自行审计数据处理行为。</p></section>
+  <section><h2 data-i18n="privacy.s2.title">2. 我们请求的 Google OAuth 权限及用途</h2><p data-i18n="privacy.s2.body">本项目仅请求以下 OAuth Scope，用于代表用户访问本人 Google Colab 账号：</p>
+    <ul>
+      <li data-i18n="privacy.s2.colab"><code>https://www.googleapis.com/auth/colaboratory</code> — 读取订阅层级、CU 余额、GPU 规格资格与活跃实例；按用户配置提交或释放 Colab 运行时分配。</li>
+      <li data-i18n="privacy.s2.email"><code>openid</code>、<code>https://www.googleapis.com/auth/userinfo.email</code> — Android 原生 AuthorizationClient 与桌面端旧回环授权流程中请求，用于识别授权账号；不会将邮箱用于广告或画像。</li>
+      <li data-i18n="privacy.s2.profile"><code>https://www.googleapis.com/auth/userinfo.profile</code> — Android 原生 AuthorizationClient 默认请求的基础资料权限，仅用于完成 Google 账号授权；不用于画像或广告。</li>
+    </ul>
+    <p data-i18n="privacy.s2.note">本项目不请求 Google Drive、Gmail 或其他用户数据权限；不读取、不存储、不传输 Colab 运行时内的笔记本内容、文件或代码。</p>
+  </section>
+  <section><h2 data-i18n="privacy.s3.title">3. 凭据与本地数据存储</h2>
+    <ul>
+      <li data-i18n="privacy.s3.desktop"><strong>桌面端 / VPS：</strong>OAuth 客户端信息、Token、策略配置与状态保存在用户本地数据目录（默认 <code>~/.orca-colab/</code>，可用 <code>COLAB_OPS_DATA_DIR</code> 或 <code>ORCA_COLAB_DATA_DIR</code> 指定），令牌文件权限为 0600，目录为 0700；状态与日志仅记录脱敏信息。</li>
+      <li data-i18n="privacy.s3.android"><strong>Android 客户端：</strong>使用 Android Keystore 生成的 AES-GCM 密钥加密后保存配置与令牌，<code>android:allowBackup="false"</code>；Android 原生模式使用 Google Play 服务 AuthorizationClient 的客户端侧 access token，不保存 refresh_token，也不向本项目服务器发送凭据。</li>
+      <li data-i18n="privacy.s3.no_server"><strong>无中间服务器：</strong>本项目不运营任何 OAuth 令牌交换、代理或中继服务器；所有 Colab API 请求由用户设备直接发往 <code>colaboratory.googleapis.com</code> 与余额接口 <code>colab.research.google.com</code>（可选 HTTP 代理由用户自行配置）。</li>
+    </ul>
+  </section>
+  <section><h2 data-i18n="privacy.s4.title">4. 第三方传输与可选通知</h2><p data-i18n="privacy.s4.body">仅当用户主动配置 ntfy 通知时，应用才会把事件标题与脱敏状态文本（如规格、轮次、时间、运行期名称）POST 到用户指定的 ntfy 服务（默认 <code>https://ntfy.sh</code>）。公共主题无访问保护，请勿在消息中放入敏感信息；私有主题应启用访问控制并通过 HTTPS 传输与 Bearer 令牌认证。除上述可选通知与 GitHub 仓库页面外，本项目不向第三方共享个人数据或凭据，不用于广告或独立画像。</p></section>
+  <section><h2 data-i18n="privacy.s5.title">5. 数据保留与删除</h2><p data-i18n="privacy.s5.body">项目不设云端账号数据库。用户可随时删除本地配置目录（桌面端 <code>~/.orca-colab/</code> 或自定义 DATA_DIR）、在 Android 应用中点击“退出登录”或清除应用数据来删除本机令牌与配置；Android 亦可通过系统设置解除授权。删除本地数据后不再保留任何本项目侧副本。</p></section>
+  <section><h2 data-i18n="privacy.s6.title">6. 撤销 Google 授权</h2><p data-i18n="privacy.s6.body">用户可随时在 <a href="https://myaccount.google.com/permissions" target="_blank" rel="noopener noreferrer">Google 账号第三方应用与权限页面</a> 撤销 Orca Colab 的访问权限；撤销后本机保存的令牌将失效，需重新授权。Android 原生模式亦可通过 Google Play 服务清除授权缓存。</p></section>
+  <section><h2 data-i18n="privacy.s7.title">7. Google API Services User Data Policy 合规声明</h2><p data-i18n="privacy.s7.body">本项目对从 Google API 获取的数据的使用与传输符合 <a href="https://developers.google.com/terms/api-services-user-data-policy" target="_blank" rel="noopener noreferrer">Google API Services User Data Policy</a>（包括 Limited Use 要求）：仅用于向用户提供所请求的 Colab 状态监测、GPU 资格查询与运行时申请功能；不将访问权限或用户数据传输给第三方用于广告、营销或独立画像，也不在未经用户同意的情况下转移给其他服务。</p></section>
+  <section><h2 data-i18n="privacy.s8.title">8. 联系方式</h2><p data-i18n="privacy.s8.body">隐私相关问题请联系 <a href="mailto:hello@chunshangdaren.com">hello@chunshangdaren.com</a>。</p></section>
+</main>
+<footer class="site-footer"><div class="wrap footer-inner"><span>© 2026 Orca Colab · MIT License</span><span><a href="/">首页</a> · <a href="/terms">服务条款</a> · <a href="https://github.com/chunshangdaren/orca-colab" target="_blank" rel="noopener noreferrer">GitHub</a></span></div></footer>
+<script src="/assets/i18n.js"></script>
+</body>
+</html>

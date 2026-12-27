@@ -8,9 +8,22 @@
 
 | 模式 | 用途 | 启动 |
 | --- | --- | --- |
-| MCP | 在 Orca、Cursor 或 Claude Desktop 调用五个工具，执行一轮有限申请 | 配置 stdio 启动 node mcp-server.mjs |
+| **Android 原生客户端** | 独立运行，无需电脑 / VPS / Node.js；Google 原生登录、CU 查询、GPU 资格与优先级、后台守候、成功铃声/振动/ntfy、实例释放 | [下载正式签名 APK](https://github.com/chunshangdaren/orca-colab/releases/download/android-v1.0.0-beta.1/OrcaColab-1.0.0-beta.1.apk) · [android/](android/) |
 | 本地 Web | 完成 OAuth，配置守候，查看 SSE 进度，部署 VPS、通知和转发 | node cli.mjs ui |
 | VPS 守候 | 用 systemd 持续守候，取得实例后停止，通过 ntfy 通知 | node cli.mjs deploy-vps --host HOST --user USER |
+| MCP | 在 Orca、Cursor 或 Claude Desktop 调用五个工具，执行一轮有限申请 | 配置 stdio 启动 node mcp-server.mjs |
+
+## Android 客户端（公开测试版 android-v1.0.0-beta.1）
+
+纯 Kotlin + Jetpack Compose 原生应用，包名 `com.orca.colab`，最低 Android 8.0（API 26）。无需电脑、VPS、Node.js 或导入 OAuth JSON；普通用户安装后直接点击 Google 登录。
+
+![Android 首页（浅色）](docs/android/home-light.png) ![Android 运行记录](docs/android/history-light.png) ![Android 设置（深色）](docs/android/settings-dark.png)
+
+功能：Google 原生 `AuthorizationClient` 授权与凭据加密存储；CU 余额与消耗速率查询；按账号真实 GPU 资格动态显示 G4 / A100 / L4 / T4 及标准/高内存选项；按点选顺序配置主备 GPU 优先级；前台服务后台守候、状态通知、成功铃声/振动与可选 ntfy 跨设备推送；运行中实例展示与释放入口；浅色/深色/跟随系统主题与脱敏运行记录。
+
+安装：下载 [OrcaColab-1.0.0-beta.1.apk](https://github.com/chunshangdaren/orca-colab/releases/download/android-v1.0.0-beta.1/OrcaColab-1.0.0-beta.1.apk)，核对 `SHA256SUMS.txt`，在安卓手机安装并登录本人 Google 账号。GPU 分配受平台资格、实时库存与账号限额影响，不绕过平台风控或资源分配限制；已分配实例会持续消耗 CU，停止守候或关闭应用不会自动释放实例。
+
+开发者自行编译：见 [android/README.md](android/README.md)。Release 签名需在 `android/` 目录通过 `-PORCA_RELEASE_STORE_FILE` / `-PORCA_RELEASE_STORE_PASSWORD` / `-PORCA_RELEASE_KEY_ALIAS` / `-PORCA_RELEASE_KEY_PASSWORD` 提供本机密钥库；自行编译分发时必须用自己的包名与签名 SHA-1 在 Google Cloud 项目启用 Colab API 并注册 Android OAuth 客户端，普通用户使用正式版无需此步骤。
 
 ## 让 AI Agent 自动部署
 
@@ -70,7 +83,7 @@ node cli.mjs forward --wait-vps
 
 ## 许可
 
-Orca Colab 整合现有 MCP 和 Ops 实现，OAuth 与 Colab 集成源自 cyscjl/agy-colab-panel。保留上游 Copyright (c) 2026 cyscjl 与 MIT 许可证。核对的上游提交为 324b297d86cd16e25c1a9475c58bdcb4f9e82a2e。[上游仓库](https://github.com/cyscjl/agy-colab-panel) · [固定提交的许可证](https://github.com/cyscjl/agy-colab-panel/blob/324b297d86cd16e25c1a9475c58bdcb4f9e82a2e/LICENSE)
+Orca Colab 整合现有 MCP 和 Ops 实现，OAuth 与 Colab 集成源自 cyscjl/agy-colab-panel，Android 客户端亦复用该 OAuth/Colab API 集成思路。保留上游 Copyright (c) 2026 cyscjl 与 MIT 许可证。核对的上游提交为 324b297d86cd16e25c1a9475c58bdcb4f9e82a2e。[上游仓库](https://github.com/cyscjl/agy-colab-panel) · [固定提交的许可证](https://github.com/cyscjl/agy-colab-panel/blob/324b297d86cd16e25c1a9475c58bdcb4f9e82a2e/LICENSE) · 可选 SSH 端口转发技术参考 [googlecolab/google-colab-cli](https://github.com/googlecolab/google-colab-cli)（Apache-2.0，不内嵌代码）。
 
 ---
 

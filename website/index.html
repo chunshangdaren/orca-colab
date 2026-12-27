@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Orca Colab — 独立第三方开源 Google Colab GPU 监测与申请工具，支持桌面端、VPS 守候与 Android 原生客户端（公开测试版）。">
+<meta name="color-scheme" content="dark">
+<meta property="og:title" content="Orca Colab — Open-source Colab GPU watcher">
+<meta property="og:description" content="Monitor Colab CU, GPU eligibility and runtime status. Desktop / VPS / Android (beta).">
+<title>Orca Colab — 开源 Colab GPU 监测与申请工具</title>
+<link rel="stylesheet" href="/assets/style.css">
+<script>
+(function(){try{var p=localStorage.getItem('lang');if(!p)p=(navigator.language||'').toLowerCase().startsWith('zh')?'zh':'en';document.documentElement.lang=p==='zh'?'zh-CN':'en';}catch(e){}})();
+</script>
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap nav">
+    <a class="brand" href="/" data-i18n="brand">Orca Colab</a>
+    <nav class="nav-links">
+      <a href="/#features" data-i18n="nav.features">功能</a>
+      <a href="/#platforms" data-i18n="nav.platforms">平台状态</a>
+      <a href="/#start" data-i18n="nav.start">开始使用</a>
+      <a href="/#thanks" data-i18n="nav.thanks">开源致谢</a>
+      <a href="/privacy" data-i18n="nav.privacy">隐私政策</a>
+      <a href="/terms" data-i18n="nav.terms">服务条款</a>
+      <a class="btn-sm" href="https://github.com/chunshangdaren/orca-colab" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+      <button type="button" id="langToggle" class="lang-toggle" aria-label="Switch language">EN</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+<section class="hero wrap">
+  <div class="hero-copy">
+    <div class="eyebrow" data-i18n="hero.eyebrow">OPEN SOURCE · MIT LICENSE · INDEPENDENT PROJECT</div>
+    <h1 data-i18n="hero.title">掌握你的 Colab GPU 状态</h1>
+    <p class="lead" data-i18n="hero.lead">查询 Compute Units 余额、GPU 资格与活跃实例，按账号资格配置优先级与守候策略。无中间服务器，无隐藏费用，不绕过平台风控或容量限制。</p>
+    <div class="hero-actions">
+      <a class="btn" href="https://github.com/chunshangdaren/orca-colab/releases/download/android-v1.0.0-beta.1/OrcaColab-1.0.0-beta.1.apk" data-i18n="hero.androidDownload">下载 Android APK ↗</a>
+      <a class="btn ghost" href="https://github.com/chunshangdaren/orca-colab" target="_blank" rel="noopener noreferrer" data-i18n="hero.github">查看 GitHub 仓库 ↗</a>
+      <a class="btn ghost" href="/#start" data-i18n="hero.start">快速开始</a>
+    </div>
+    <p class="disclaimer" data-i18n="hero.disclaimer">本项目为独立第三方开源项目，与 Google LLC 或 Google Colab 无官方隶属、赞助或背书关系。</p>
+  </div>
+  <div class="hero-card" aria-hidden="true">
+    <div class="card-top"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="card-title">orca-colab / status</span></div>
+    <pre><code>{
+  "subscription": "SUBSCRIPTION_TIER_FREE",
+  "ccu_balance": "<your CU balance>",
+  "eligible_gpu": ["G4/STD", "A100/STD", "L4/STD"],
+  "active_runtimes": 0,
+  "policy": "G4/STD x4 → A100/HIGHMEM x2",
+  "request_pending": false
+}</code></pre>
+  </div>
+</section>
+
+<section id="features" class="wrap section">
+  <h2 data-i18n="features.title">核心能力</h2>
+  <div class="grid">
+    <article class="feature"><div class="ico">◈</div><h3 data-i18n="features.f1.title">只读状态洞察</h3><p data-i18n="features.f1.desc">通过 Colab v1beta 只读接口查询订阅层级、CU 余额、账号 GPU 规格资格与活跃实例，明确区分资格与显存配置。</p></article>
+    <article class="feature"><div class="ico">◇</div><h3 data-i18n="features.f2.title">资格优先级的有限申请</h3><p data-i18n="features.f2.desc">按配置的加速器与内存规格严格匹配，不静默降级；429 依据 Retry-After 退避，最大轮数与时长可控。</p></article>
+    <article class="feature"><div class="ico">◎</div><h3 data-i18n="features.f3.title">防重复创建保护</h3><p data-i18n="features.f3.desc">每轮先检查已有实例；提交后结果不明时进入 unconfirmed 锁定状态，需人工核对 Colab 活跃实例后解锁。</p></article>
+    <article class="feature"><div class="ico">▤</div><h3 data-i18n="features.f4.title">通知与实时面板</h3><p data-i18n="features.f4.desc">支持可选 ntfy.sh 推送、本地 Web 面板、MCP 工具、桌面 CLI 与 systemd VPS 守候；通知内容可脱敏配置。</p></article>
+  </div>
+</section>
+
+<section id="platforms" class="wrap section">
+  <h2 data-i18n="platforms.title">各平台实际状态</h2>
+  <div class="status-grid">
+    <article class="status-card"><span class="badge stable">STABLE</span><h3>Desktop / Local Web / MCP</h3><p data-i18n="platforms.desktop">Node.js ≥ 22 本地运行；提供 CLI、本地 Web 面板与 5 个 MCP 工具。支持 OAuth PKCE 回环、代理与 VPS 一键部署。</p></article>
+    <article class="status-card"><span class="badge stable">STABLE</span><h3>Linux VPS Watcher</h3><p data-i18n="platforms.vps">零依赖 4 模块 systemd 守候，支持 root/sudo/user 模式与 ntfy 推送；可配合官方 Colab CLI 做本地端口转发。</p></article>
+    <article class="status-card"><span class="badge beta">PUBLIC BETA · 公开测试版</span><h3>Android 原生客户端</h3><p data-i18n="platforms.android">纯 Kotlin + Jetpack Compose，使用 Android 原生 AuthorizationClient，无需电脑、VPS 或 Node.js。正式签名版已开放下载，GPU 分配受平台资格、库存与限额影响。</p><p><a class="btn-sm" href="https://github.com/chunshangdaren/orca-colab/releases/download/android-v1.0.0-beta.1/OrcaColab-1.0.0-beta.1.apk" data-i18n="platforms.androidDownload">下载正式签名 APK ↗</a></p></article>
+  </div>
+</section>
+
+<section id="start" class="wrap section">
+  <h2 data-i18n="start.title">开始使用</h2>
+  <div class="steps">
+    <div><span>01</span><h3 data-i18n="start.s1.title">桌面端 / VPS：用户自行配置 OAuth</h3><p data-i18n="start.s1.desc">在自己的 Google Cloud 项目启用 Colab API，创建 Desktop 类型 OAuth 客户端并下载 JSON，将本人账号加入测试用户（Testing 阶段），再运行桌面端或部署 VPS 守候。</p></div>
+    <div><span>02</span><h3 data-i18n="start.s2.title">Android：开发者统一配置，用户直接登录</h3><p data-i18n="start.s2.desc">Android OAuth 客户端由开发者按包名与签名 SHA-1 一次性配置。普通用户无需创建 Cloud 项目、无需创建 OAuth 客户端、无需导入 JSON；下载正式签名 APK 安装后直接点击 Google 登录即可。</p></div>
+    <div><span>03</span><h3 data-i18n="start.s3.title">只读核对后设置策略</h3><p data-i18n="start.s3.desc">先查询 CU、资格与活跃实例，再按实际资格设置 GPU 优先级、间隔与轮数上限。已分配实例会消耗 CU，请在使用完毕后释放。</p></div>
+  </div>
+  <p class="note" data-i18n="start.note">停止守候程序或关闭终端不会自动释放 Colab 已分配的 GPU；请到 Colab 活跃实例页或应用内释放。所有 GPU 申请与 CU 消耗均由用户自行确认与承担。</p>
+</section>
+
+<section id="thanks" class="wrap section">
+  <h2 data-i18n="thanks.title">开源致谢</h2>
+  <p class="thanks-lead" data-i18n="thanks.lead">Orca Colab 站在开源社区的肩膀上。以下项目为本项目提供了重要基础或技术参考，我们向原作者致以诚挚感谢。</p>
+  <div class="thanks-grid">
+    <article class="thanks-card primary">
+      <span class="badge stable" data-i18n="thanks.primary.badge">首要致谢 · 早期基础项目</span>
+      <h3><a href="https://github.com/cyscjl/agy-colab-panel" target="_blank" rel="noopener noreferrer">cyscjl / agy-colab-panel ↗</a></h3>
+      <p data-i18n="thanks.primary.desc">Orca Colab 早期开发的重要基础项目。本项目的 OAuth 与 Colab API 集成源自该上游（核对提交 324b297d86cd16e25c1a9475c58bdcb4f9e82a2e），沿用其 MIT 许可证并保留原作者版权声明。</p>
+      <p class="license-line"><span data-i18n="thanks.license">许可证</span>：MIT · Copyright (c) 2026 cyscjl</p>
+    </article>
+    <article class="thanks-card">
+      <span class="badge" data-i18n="thanks.ref.badge">技术参考 · 可选依赖</span>
+      <h3><a href="https://github.com/googlecolab/google-colab-cli" target="_blank" rel="noopener noreferrer">googlecolab / google-colab-cli ↗</a></h3>
+      <p data-i18n="thanks.ref.desc">Google Colab 官方命令行工具，为本项目的可选 OpenSSH 本地端口转发功能提供技术参考与运行时依赖；本项目不内嵌其代码，遵循 Apache License 2.0。</p>
+      <p class="license-line"><span data-i18n="thanks.license">许可证</span>：Apache-2.0</p>
+    </article>
+  </div>
+  <p class="thanks-foot" data-i18n="thanks.foot">Orca Colab 自身以 MIT License 发布。完整版权与许可文本见 GitHub 仓库 LICENSE 及上游仓库；我们与上述项目作者不存在官方隶属或背书关系。</p>
+</section>
+
+<section class="wrap section contact">
+  <h2 data-i18n="contact.title">联系与仓库</h2>
+  <p data-i18n="contact.desc">问题反馈、安全报告与项目合作请通过邮箱联系；源码、Issue 与发布说明见 GitHub。</p>
+  <div class="hero-actions">
+    <a class="btn" href="https://github.com/chunshangdaren/orca-colab/releases/download/android-v1.0.0-beta.1/OrcaColab-1.0.0-beta.1.apk" data-i18n="hero.androidDownload">下载 Android APK ↗</a>
+    <a class="btn ghost" href="mailto:hello@chunshangdaren.com">hello@chunshangdaren.com</a>
+  </div>
+</section>
+</main>
+
+<footer class="site-footer"><div class="wrap footer-inner">
+  <span>© 2026 Orca Colab · MIT License</span>
+  <span><a href="/privacy" data-i18n="nav.privacy">隐私政策</a> · <a href="/terms" data-i18n="nav.terms">服务条款</a> · <a href="https://github.com/chunshangdaren/orca-colab" target="_blank" rel="noopener noreferrer">GitHub</a></span>
+</div></footer>
+<script src="/assets/i18n.js"></script>
+</body>
+</html>

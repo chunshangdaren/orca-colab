@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Orca Colab 服务条款：独立第三方开源工具的使用条件、CU 消耗责任、免责声明与终止条款。">
+<meta name="color-scheme" content="dark">
+<title>服务条款 · Orca Colab</title>
+<link rel="stylesheet" href="/assets/style.css">
+<script>
+(function(){try{var p=localStorage.getItem('lang');if(!p)p=(navigator.language||'').toLowerCase().startsWith('zh')?'zh':'en';document.documentElement.lang=p==='zh'?'zh-CN':'en';}catch(e){}})();
+</script>
+</head>
+<body>
+<header class="site-header"><div class="wrap nav">
+  <a class="brand" href="/">Orca Colab</a>
+  <nav class="nav-links">
+    <a href="/" data-i18n="nav.home">首页</a>
+    <a href="/privacy" data-i18n="nav.privacy">隐私政策</a>
+    <a href="/terms" data-i18n="nav.terms">服务条款</a>
+    <a href="https://github.com/chunshangdaren/orca-colab" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+    <button type="button" id="langToggle" class="lang-toggle" aria-label="Switch language">EN</button>
+  </nav>
+</div></header>
+<main class="wrap legal">
+  <div class="legal-head"><span class="badge">EFFECTIVE · 2026-12-27</span><h1 data-i18n="terms.title">服务条款</h1></div>
+  <section><h2 data-i18n="terms.s1.title">1. 独立第三方开源项目</h2><p data-i18n="terms.s1.body">Orca Colab 是以 MIT 许可发布的独立第三方开源软件，与 Google LLC、Google Colab 无任何官方隶属、授权、赞助或背书关系。使用本项目须同时遵守 Google 账号服务条款、Google API Services User Data Policy 及 Colab 服务规则。</p></section>
+  <section><h2 data-i18n="terms.s2.title">2. 使用范围与用户责任</h2><p data-i18n="terms.s2.body">本项目面向用户本人的 Colab 账号提供状态查询、资格监测与按用户配置的运行时申请/释放操作。桌面端与 VPS 端由用户自行配置 Google Cloud OAuth 客户端；Android 端由开发者按包名与签名 SHA-1 统一配置 Android OAuth 客户端，普通用户无需创建 Cloud 项目、无需创建 OAuth 客户端、无需导入 JSON，安装正式版后直接点击 Google 登录即可。用户仍须管理自己的 Google 账号与配额，并对所有申请产生的 Compute Units 消耗、计费与配额变化负责。项目不绕过平台风控、速率限制或资源分配策略，不提供规避机制。</p></section>
+  <section><h2 data-i18n="terms.s3.title">3. CU 消耗与实例释放</h2><p data-i18n="terms.s3.body">成功分配的 Colab GPU 实例会持续消耗 CU，直到实例被释放或平台回收。停止本地守候程序、关闭终端、卸载应用或停止前台服务均不会自动释放远端实例。用户应在 Colab 活跃实例管理页或应用内主动释放不再使用的实例。</p></section>
+  <section><h2 data-i18n="terms.s4.title">4. 软件现状与无担保</h2><p data-i18n="terms.s4.body">本项目按“现状”提供，不附带任何明示或默示担保，包括但不限于可用性、适配性、特定用途适用性与不侵权保证。Android 原生客户端当前为公开测试版（android-v1.0.0-beta.1），正式签名 APK 在 GitHub Release 公开分发；测试版功能与接口可能随时调整，GPU 分配仍受平台资格、库存与限额约束。开源许可文本见 GitHub 仓库 LICENSE 文件。</p></section>
+  <section><h2 data-i18n="terms.s5.title">5. 责任限制</h2><p data-i18n="terms.s5.body">在适用法律允许的最大范围内，项目作者与贡献者不对因使用或无法使用本项目产生的任何直接、间接、附带、特殊或后果性损失（包括 CU 费用、数据丢失、业务中断或账号限制）承担责任。</p></section>
+  <section><h2 data-i18n="terms.s6.title">6. 变更与终止</h2><p data-i18n="terms.s6.body">项目可能随 Colab API 或 Google OAuth 政策变化而更新功能或停止支持，不保证持续兼容。用户可随时停止使用并删除本地凭据；撤销 Google 授权后相应功能即不可用。</p></section>
+  <section><h2 data-i18n="terms.s7.title">7. 联系</h2><p data-i18n="terms.s7.body">条款相关问题请联系 <a href="mailto:hello@chunshangdaren.com">hello@chunshangdaren.com</a>。</p></section>
+</main>
+<footer class="site-footer"><div class="wrap footer-inner"><span>© 2026 Orca Colab · MIT License</span><span><a href="/">首页</a> · <a href="/privacy">隐私政策</a> · <a href="https://github.com/chunshangdaren/orca-colab" target="_blank" rel="noopener noreferrer">GitHub</a></span></div></footer>
+<script src="/assets/i18n.js"></script>
+</body>
+</html>

@@ -12,7 +12,20 @@ By default, each round attempts **G4 Standard × 4** followed by **A100 High-RAM
 | --- | --- | --- |
 | **Local Web UI** | OAuth setup, dropdown GPU policy, SSE live progress, one-click VPS deploy/sync, `ntfy` alerts, SSH forwarding, MCP config generator | `node cli.mjs ui` |
 | **VPS 24/7 Daemon** | Zero-dependency Linux `systemd` watcher that stops on acquisition and notifies via `ntfy` | `node cli.mjs deploy-vps --host HOST --user USER` |
+| **Android Native App** | Standalone Kotlin + Jetpack Compose app: native Google sign-in, CU balance, GPU eligibility & priority, background watcher, success alert, runtime release | [Download signed APK](https://github.com/chunshangdaren/orca-colab/releases/download/android-v1.0.0-beta.1/OrcaColab-1.0.0-beta.1.apk) · [android/](android/) |
 | **MCP Server** | Exposes 5 read/queue tools to Orca, Cursor, or Claude Desktop | stdio: `node mcp-server.mjs` |
+
+## Android Client (public beta android-v1.0.0-beta.1)
+
+Native Kotlin + Jetpack Compose, package `com.orca.colab`, Android 8.0+ (API 26). No PC, VPS, Node.js, or OAuth JSON import required; tap Google Sign-In after install.
+
+![Android Home (light)](docs/android/home-light.png) ![Android History](docs/android/history-light.png) ![Android Settings (dark)](docs/android/settings-dark.png)
+
+Features: Google `AuthorizationClient` with encrypted local credential storage; CU balance and burn-rate readout; dynamic G4 / A100 / L4 / T4 and Standard/High-RAM choices based on real account eligibility; ordered primary/fallback GPU priority; foreground watcher service with status notification, success ringtone/vibration and optional `ntfy` cross-device alerts; active runtime list and release action; light/dark/system themes and sanitized logs.
+
+Install: download [OrcaColab-1.0.0-beta.1.apk](https://github.com/chunshangdaren/orca-colab/releases/download/android-v1.0.0-beta.1/OrcaColab-1.0.0-beta.1.apk), verify it against `SHA256SUMS.txt`, install on Android and sign in with your own Google account. GPU allocation depends on account eligibility, live capacity and platform quotas; the app does not bypass platform controls or capacity limits. Allocated runtimes keep consuming CU; stopping the watcher or closing the app does not release them.
+
+Build from source: see [android/README.md](android/README.md). Release signing takes `-PORCA_RELEASE_STORE_FILE` / `-PORCA_RELEASE_STORE_PASSWORD` / `-PORCA_RELEASE_KEY_ALIAS` / `-PORCA_RELEASE_KEY_PASSWORD` under `android/`. If you distribute your own signed build, register an Android OAuth client for your package name and signing SHA-1 in your Google Cloud project with the Colab API enabled; official APK users do not need this.
 
 ## Auto-Deploy with an AI Agent
 
@@ -74,7 +87,7 @@ node cli.mjs forward --wait-vps
 
 ## License & Attribution
 
-MIT License. OAuth and Colab API integration builds upon [cyscjl/agy-colab-panel](https://github.com/cyscjl/agy-colab-panel) (audited commit `324b297d86cd16e25c1a9475c58bdcb4f9e82a2e`, [upstream LICENSE](https://github.com/cyscjl/agy-colab-panel/blob/324b297d86cd16e25c1a9475c58bdcb4f9e82a2e/LICENSE)). See [`LICENSE`](LICENSE) for full copyright terms.
+MIT License. OAuth and Colab API integration builds upon [cyscjl/agy-colab-panel](https://github.com/cyscjl/agy-colab-panel) (audited commit `324b297d86cd16e25c1a9475c58bdcb4f9e82a2e`, [upstream LICENSE](https://github.com/cyscjl/agy-colab-panel/blob/324b297d86cd16e25c1a9475c58bdcb4f9e82a2e/LICENSE)), which also informs the Android client. Optional SSH port-forwarding reference: [googlecolab/google-colab-cli](https://github.com/googlecolab/google-colab-cli) (Apache-2.0, not embedded). See [`LICENSE`](LICENSE) for full copyright terms.
 
 ---
 

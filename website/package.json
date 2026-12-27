@@ -1,0 +1,6 @@
+{
+  "name": "orca-colab-website",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Static bilingual website for Orca Colab (Cloudflare Pages)"
+}
